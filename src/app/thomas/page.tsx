@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as Astronomy from "astronomy-engine";
 
 // ═══════════════════════════════════════════════
 // ASTRONOMICAL CORE  (Jean Meeus, Astronomical Algorithms)
@@ -82,27 +83,6 @@ function moonLon(jd: number) {
     537     * Math.sin(4 * Mr) +
     -487    * Math.sin(Dr - 2 * Mr);
   return norm(L + dL / 1000000);
-}
-
-function planetLon(jd: number, body: string) {
-  const T = (jd - 2451545) / 36525;
-  const data: Record<string, number[]> = {
-    mercury: [252.25084, 149472.67411778, 77.45779628, 0.20563069],
-    venus:   [181.97973,  58517.81538729, 131.56370300, 0.00677323],
-    mars:    [355.45332,  19140.29934243, 336.04084,    0.09341233],
-    jupiter: [ 34.40438,   3034.74612775,  14.72847580, 0.04849485],
-    saturn:  [ 49.94432,   1222.49362201,  92.86136063, 0.05550825],
-    uranus:  [313.23218,    428.48202785, 170.96424122, 0.04629590],
-    neptune: [304.87997,    218.45945325,  44.96476330, 0.00898809],
-    pluto:   [238.95600,    145.18000000, 224.07000000, 0.24877000],
-  };
-  const [L0, L1, w, e] = data[body];
-  const L = norm(L0 + L1 * T);
-  const M = toR(norm(L - w));
-  const C = (2 * e - e * e * e / 4) * Math.sin(M) +
-    (5 / 4) * e * e * Math.sin(2 * M) +
-    (13 / 12) * e * e * e * Math.sin(3 * M);
-  return norm(L + toD(C));
 }
 
 function gmst(jd: number) {
@@ -533,7 +513,7 @@ const HOUSE_DATA = [
     icon: "◎",
     paras: [
       "La Maison 4 en Taureau parle d'un besoin profond de stabilité dans le domaine des racines. Tu as besoin d'un espace physique qui soit vraiment à toi — beau, confortable, sécurisé. L'endroit où tu vis a une importance émotionnelle réelle, pas anecdotique. Un environnement chaotique te vide.",
-      "Saturne est très probablement dans cette maison — ce qui indique une enfance structurée par une figure d'autorité sérieuse (souvent le père), des attentes élevées, et un rapport à la sécurité construit dans une certaine rigueur. Jupiter ici aussi indique une dimension généreuse et philosophique dans les origines familiales.",
+      "Saturne est en Taureau dans cette maison — enfance structurée par une figure d'autorité sérieuse (souvent le père), des attentes élevées, et un rapport à la sécurité construit dans une certaine rigueur. Jupiter est en Gémeaux dans cette maison aussi, ce qui ajoute une dimension curieuse et philosophique aux origines : le foyer comme lieu d'apprentissage et d'échanges.",
       "La tension productive de ton thème : l'Ascendant Verseau cherche la liberté et le changement, mais ta Maison 4 Taureau a besoin de racines profondes et de permanence. Tu es quelqu'un qui a besoin d'un ancrage solide pour pouvoir s'envoler — pas malgré lui, mais grâce à lui.",
     ]
   },
@@ -543,7 +523,7 @@ const HOUSE_DATA = [
     paras: [
       "La Maison 5 en Gémeaux colore ta créativité et ta façon d'aimer d'une légèreté intellectuelle qui contraste avec l'intensité profonde du reste de ton thème. Dans le jeu, dans la création, dans les débuts amoureux — tu sais être léger, curieux, drôle. C'est une soupape vitale.",
       "En amour, tu es attiré par les esprits vifs, les conversations qui n'en finissent pas, les gens avec qui tu ne t'ennuies jamais. L'ennui est ta terreur romantique principale. Un partenaire brillant et stimulant intellectuellement est non-négociable — mais attention : c'est en Maison 7 (Lion) que se joue vraiment la profondeur de tes partenariats.",
-      "Ta créativité est polymorphe et intellectuelle. Tu peux t'intéresser à mille choses simultanément — le risque Gémeaux étant la dispersion. Vénus possiblement présente ici apporte du goût, du sens du beau, une dimension artistique à cette Maison 5 déjà fertile.",
+      "Ta créativité est polymorphe et intellectuelle. Tu peux t'intéresser à mille choses simultanément — le risque Gémeaux étant la dispersion. Cette Maison 5 est sans planète résidente : un espace d'élan créatif pur, léger et disponible, que tu actives par choix plutôt que par pression planétaire.",
     ]
   },
   {
@@ -552,7 +532,7 @@ const HOUSE_DATA = [
     paras: [
       "La Maison 6 en Cancer parle d'un rapport au travail quotidien profondément émotionnel. Tu as besoin de te sentir en confiance dans ton environnement professionnel — un cadre humain, chaleureux, où les relations comptent vraiment. Un contexte froid, compétitif ou sans âme te vide rapidement.",
       "La santé en Cancer révèle une connexion forte entre ton état émotionnel et ton corps. Les périodes de stress se manifestent souvent physiquement — fatigue subite, troubles digestifs, résistance immunitaire qui baisse. Prendre soin de ton corps passe inévitablement par prendre soin de ce que tu ressens.",
-      "Mars pourrait être dans cette zone, ce qui donnerait une énergie de travail intense mais par vagues — des périodes de productivité explosive suivies de phases de récupération nécessaires. Tu travailles mieux par passion que par obligation, et ton implication émotionnelle dans ce que tu fais est totale ou presque nulle.",
+      "Mars et Mercure sont tous deux en Lion dans cette maison — une énergie de travail intense, théâtrale, qui veut être vue et reconnue. Tu travailles par vagues d'engagement total. Mars en Lion impose son rythme par passion ; Mercure en Lion pense vite et communique avec éclat dans l'action. Ensemble, ils donnent un style professionnel direct et brillant : tu fais les choses avec panache, et tu attends, même inconsciemment, que la qualité de ce que tu produis soit remarquée.",
     ]
   },
   {
@@ -561,7 +541,7 @@ const HOUSE_DATA = [
     paras: [
       "La Maison 7 en Lion est l'une des positions les plus remarquables de ton thème : ton Soleil natal est très probablement dans cette maison. Cela signifie que tes partenariats — amoureux surtout, mais aussi professionnels — sont une zone clé de ton expression vitale. L'autre devient un miroir de ta propre identité.",
       "Tu es attiré par des partenaires qui ont de la présence, du charisme, une vraie lumière intérieure. Quelqu'un de terne ne te stimule pas. Mais le revers de cette configuration : tu peux chercher dans l'autre une validation que tu n'arrives pas à te donner à toi-même, ou entrer en compétition avec un partenaire fort au lieu de construire avec lui.",
-      "Mercure ici aussi indique un partenaire avec qui la communication est centrale — quelqu'un avec qui tu parles, débats, réfléchis. Avec le Soleil en Maison 7, tes grandes rencontres ont un effet structurant sur qui tu deviens. Elles ne sont pas des accessoires de ta vie — elles en sont des révélateurs.",
+      "Vénus en Vierge dans cette maison indique un partenaire avec qui tu cherches quelque chose de bien fait, d'attentionné, de précis dans son engagement. L'amour n'est pas seulement une émotion ici — c'est une pratique, un soin quotidien, une attention aux détails qui dit mieux que les grands gestes. Avec le Soleil en Lion en Maison 7 aussi, tes grandes rencontres ont un effet structurant sur qui tu deviens. Elles ne sont pas des accessoires de ta vie — elles en sont des révélateurs.",
     ]
   },
   {
@@ -647,13 +627,13 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: "12px", color: isOpen ? "#D4AF37" : "#c0a060", letterSpacing: "0.5px" }}>{h.name}</div>
                 <div style={{ fontSize: "10px", color: "#5a4a20", marginTop: "2px" }}>
-                  {sign.sym} {sign.name} · {h.ruler}
+                  {sign.sym} {sign.name} · Maître : {h.ruler}
                 </div>
-              </div>
-              <div style={{ display: "flex", gap: "4px", flexShrink: 0 }}>
-                {occupants.map(p => (
-                  <span key={p.planet.key} style={{ fontSize: "14px", color: p.planet.color }}>{p.planet.sym}</span>
-                ))}
+                <div style={{ fontSize: "10px", color: "#4a3a18", marginTop: "2px" }}>
+                  Planètes présentes : {occupants.length > 0
+                    ? occupants.map(p => `${p.planet.sym} ${p.planet.name}`).join(" · ")
+                    : "aucune"}
+                </div>
               </div>
               <span style={{ color: "#5a4a20", fontSize: "10px", flexShrink: 0, transition: "transform 0.2s", display: "inline-block", transform: isOpen ? "rotate(180deg)" : "none" }}>▼</span>
             </button>
@@ -700,17 +680,21 @@ export default function ThomasPage() {
   const LAT = 43.9333, LON = 4.8;
   const { asc, mc } = calcAscMC(JD, LAT, LON);
 
+  const birthDate = new Date("2000-08-07T18:42:00Z");
+  const geoLon = (body: Astronomy.Body): number =>
+    norm(Astronomy.Ecliptic(Astronomy.GeoVector(body, birthDate, true)).elon);
+
   const rawLons: Record<string, number> = {
     sun:     sunLon(JD),
     moon:    moonLon(JD),
-    mercury: planetLon(JD, "mercury"),
-    venus:   planetLon(JD, "venus"),
-    mars:    planetLon(JD, "mars"),
-    jupiter: planetLon(JD, "jupiter"),
-    saturn:  planetLon(JD, "saturn"),
-    uranus:  planetLon(JD, "uranus"),
-    neptune: planetLon(JD, "neptune"),
-    pluto:   planetLon(JD, "pluto"),
+    mercury: geoLon(Astronomy.Body.Mercury),
+    venus:   geoLon(Astronomy.Body.Venus),
+    mars:    geoLon(Astronomy.Body.Mars),
+    jupiter: geoLon(Astronomy.Body.Jupiter),
+    saturn:  geoLon(Astronomy.Body.Saturn),
+    uranus:  geoLon(Astronomy.Body.Uranus),
+    neptune: geoLon(Astronomy.Body.Neptune),
+    pluto:   geoLon(Astronomy.Body.Pluto),
   };
 
   const positions: FullPos[] = PLANETS.map(p => ({
@@ -783,7 +767,7 @@ export default function ThomasPage() {
                 <strong style={{ color: "#8a7040" }}>Système de maisons :</strong> Maisons égales (30° par maison depuis l&#39;Ascendant) ·
                 <strong style={{ color: "#8a7040" }}> Lieu :</strong> Avignon 43°56&#39;N 4°48&#39;E ·
                 <strong style={{ color: "#8a7040" }}> Heure UT :</strong> 18h42 (CEST −2h) ·
-                <strong style={{ color: "#8a7040" }}> Algorithmes :</strong> Jean Meeus, Astronomical Algorithms
+                <strong style={{ color: "#8a7040" }}> Algorithmes :</strong> Jean Meeus (Soleil, Lune, ASC/MC) · astronomy-engine (planètes géocentriques)
               </div>
             </div>
           )}
