@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import * as Astronomy from "astronomy-engine";
+import { type Lang, UI, SIGN_NAMES, PLANET_NAMES_I18N, EL_I18N, MOD_I18N, HOUSE_DATA_I18N, HOUSE8_I18N } from "./i18n";
 
 // ═══════════════════════════════════════════════
 // ASTRONOMICAL CORE  (Jean Meeus, Astronomical Algorithms)
@@ -314,13 +315,19 @@ function ChartWheel({ planets, asc, mc }: { planets: PlanetEntry[]; asc: number;
 // ═══════════════════════════════════════════════
 interface FullPos { planet: typeof PLANETS[number]; lon: number; sign: ReturnType<typeof signOf>; house: number; }
 
-function PlanetTable({ positions, asc, mc }: { positions: FullPos[]; asc: number; mc: number }) {
+function PlanetTable({ positions, asc, mc, lang }: { positions: FullPos[]; asc: number; mc: number; lang: Lang }) {
+  const ui = UI[lang];
+  const pn = PLANET_NAMES_I18N[lang];
+  const sn = SIGN_NAMES[lang];
+  const elT = EL_I18N[lang];
+  const moT = MOD_I18N[lang];
+  const tSign = (s: ReturnType<typeof signOf>) => `${s.sym} ${sn[s.idx]}`;
   return (
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", fontFamily: "Georgia, serif" }}>
         <thead>
           <tr style={{ borderBottom: "1px solid rgba(212,175,55,0.3)" }}>
-            {["Astre", "Signe", "Degré", "Maison", "Élément", "Modalité"].map(h => (
+            {ui.tableHeaders.map(h => (
               <th key={h} style={{ padding: "8px 10px", textAlign: "left", color: "#8a7040", fontSize: "9px", letterSpacing: "2px", fontWeight: "normal", fontFamily: "Georgia, serif" }}>{h.toUpperCase()}</th>
             ))}
           </tr>
@@ -330,38 +337,38 @@ function PlanetTable({ positions, asc, mc }: { positions: FullPos[]; asc: number
             <tr key={planet.key} style={{ borderBottom: "1px solid rgba(180,150,80,0.08)" }} className="planet-row">
               <td style={{ padding: "9px 10px" }}>
                 <span style={{ fontSize: "16px", marginRight: "8px", color: planet.color }}>{planet.sym}</span>
-                <span style={{ color: "#c0b07a", fontSize: "12px" }}>{planet.name}</span>
+                <span style={{ color: "#c0b07a", fontSize: "12px" }}>{pn[planet.key]}</span>
               </td>
-              <td style={{ padding: "9px 10px", color: "#d4c090" }}>{sign.sym} {sign.name}</td>
+              <td style={{ padding: "9px 10px", color: "#d4c090" }}>{tSign(sign)}</td>
               <td style={{ padding: "9px 10px", color: "#8a7a50", fontSize: "11px" }}>{degStr(sign.deg)}</td>
               <td style={{ padding: "9px 10px" }}>
                 <span style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.15)", padding: "2px 6px", fontSize: "11px", color: "#d4af37" }}>M{house}</span>
               </td>
-              <td style={{ padding: "9px 10px", color: EL_TEXT[sign.el], fontSize: "11px" }}>{sign.el}</td>
-              <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{sign.mod}</td>
+              <td style={{ padding: "9px 10px", color: EL_TEXT[sign.el], fontSize: "11px" }}>{elT[sign.el]}</td>
+              <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{moT[sign.mod]}</td>
             </tr>
           ))}
           <tr style={{ borderTop: "1px solid rgba(212,175,55,0.15)", borderBottom: "1px solid rgba(180,150,80,0.08)" }}>
             <td style={{ padding: "9px 10px" }}>
               <span style={{ fontSize: "16px", marginRight: "8px", color: "#D4AF37" }}>↑</span>
-              <span style={{ color: "#c0b07a", fontSize: "12px" }}>Ascendant</span>
+              <span style={{ color: "#c0b07a", fontSize: "12px" }}>{ui.ascendantLabel}</span>
             </td>
-            <td style={{ padding: "9px 10px", color: "#d4c090" }}>{signOf(asc).sym} {signOf(asc).name}</td>
+            <td style={{ padding: "9px 10px", color: "#d4c090" }}>{tSign(signOf(asc))}</td>
             <td style={{ padding: "9px 10px", color: "#8a7a50", fontSize: "11px" }}>{degStr(signOf(asc).deg)}</td>
             <td style={{ padding: "9px 10px" }}><span style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.15)", padding: "2px 6px", fontSize: "11px", color: "#d4af37" }}>M1</span></td>
-            <td style={{ padding: "9px 10px", color: EL_TEXT[signOf(asc).el], fontSize: "11px" }}>{signOf(asc).el}</td>
-            <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{signOf(asc).mod}</td>
+            <td style={{ padding: "9px 10px", color: EL_TEXT[signOf(asc).el], fontSize: "11px" }}>{elT[signOf(asc).el]}</td>
+            <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{moT[signOf(asc).mod]}</td>
           </tr>
           <tr style={{ borderBottom: "1px solid rgba(180,150,80,0.08)" }}>
             <td style={{ padding: "9px 10px" }}>
               <span style={{ fontSize: "16px", marginRight: "8px", color: "#D4AF37" }}>△</span>
-              <span style={{ color: "#c0b07a", fontSize: "12px" }}>Milieu du Ciel</span>
+              <span style={{ color: "#c0b07a", fontSize: "12px" }}>{ui.mcLabel}</span>
             </td>
-            <td style={{ padding: "9px 10px", color: "#d4c090" }}>{signOf(mc).sym} {signOf(mc).name}</td>
+            <td style={{ padding: "9px 10px", color: "#d4c090" }}>{tSign(signOf(mc))}</td>
             <td style={{ padding: "9px 10px", color: "#8a7a50", fontSize: "11px" }}>{degStr(signOf(mc).deg)}</td>
             <td style={{ padding: "9px 10px" }}><span style={{ background: "rgba(212,175,55,0.08)", border: "1px solid rgba(212,175,55,0.15)", padding: "2px 6px", fontSize: "11px", color: "#d4af37" }}>M10</span></td>
-            <td style={{ padding: "9px 10px", color: EL_TEXT[signOf(mc).el], fontSize: "11px" }}>{signOf(mc).el}</td>
-            <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{signOf(mc).mod}</td>
+            <td style={{ padding: "9px 10px", color: EL_TEXT[signOf(mc).el], fontSize: "11px" }}>{elT[signOf(mc).el]}</td>
+            <td style={{ padding: "9px 10px", color: "#7a6a40", fontSize: "11px" }}>{moT[signOf(mc).mod]}</td>
           </tr>
         </tbody>
       </table>
@@ -372,88 +379,27 @@ function PlanetTable({ positions, asc, mc }: { positions: FullPos[]; asc: number
 // ═══════════════════════════════════════════════
 // HOUSE 8 CONTENT
 // ═══════════════════════════════════════════════
-function House8({ positions }: { positions: FullPos[] }) {
+function House8({ positions, lang }: { positions: FullPos[]; lang: Lang }) {
   const h8 = positions.filter(p => p.house === 8);
-
-  const sections = [
-    {
-      icon: "⬛",
-      title: "Ce qu'est la Maison 8",
-      content: [
-        "La Maison 8 est la plus abyssale du zodiaque. Elle gouverne les eaux souterraines de l'existence — là où les choses se transforment, meurent, et renaissent. C'est la maison de Pluton et du Scorpion : la mort symbolique, la fusion totale, le sexe sacré, les héritages, les tabous, et tout ce qui se passe dans l'obscurité.",
-        "Elle est souvent mal comprise parce qu'elle touche à ce que la société refuse de regarder en face : la finitude, la dépendance, l'abandon de soi dans l'autre. C'est pourtant l'une des maisons les plus puissantes — celle des grandes transformations et des renaissances profondes.",
-      ]
-    },
-    {
-      icon: "🌙",
-      title: "La Lune en Scorpion — Une âme de Maison 8",
-      content: [
-        "Ta Lune en Scorpion te place naturellement en résonance directe avec les thèmes de la Maison 8, même si aucune planète n'y réside physiquement. Le Scorpion est le signe de la 8e maison par excellence — et y avoir ta Lune natale signifie que ton monde émotionnel entier est structuré selon les lois de cet espace.",
-        "Tu ressens les choses avec une profondeur que les autres ne soupçonnent pas. Ce que tu laisses paraître en surface n'est que la partie émergée d'un iceberg émotionnel. Tu traverses des cycles intérieurs invisibles — des phases de contraction intense suivies de renaissances silencieuses.",
-        "Ta mémoire émotionnelle est totale et presque physiologique. Une trahison, une perte, une humiliation — ton corps s'en souvient des années après que ta tête ait « pardonné ». Et inversement, une connexion profonde laisse en toi des traces indélébiles que rien n'efface.",
-      ]
-    },
-    {
-      icon: "🔥",
-      title: "Transformation — Le cœur de ta Maison 8",
-      content: [
-        "Tu n'évolues pas progressivement. Tu n'accumules pas de petits changements progressifs vers une version améliorée de toi-même. Tu passes par des ruptures nettes, des morts symboliques, des avant/après clairement délimités dans ta vie. Quelque chose se brise — une relation, une croyance, une identité — et de ces ruines quelque chose de plus fort émerge.",
-        "C'est souvent douloureux. Les autres peuvent avoir du mal à te suivre dans ces cycles : tu disparais, tu te refermes, tu traverses quelque chose d'intensément privé, puis tu ressurgis différent. Cette capacité à mourir et à renaître est ta plus grande force vitale — même si elle te coûte cher.",
-        "Ta résistance au changement imposé de l'extérieur (typique des configurations fixes Lion/Scorpion/Verseau) ne contredit pas cette transformation : tu changes en profondeur, mais uniquement selon tes propres rythmes intérieurs. Jamais sous pression extérieure. Jamais selon le calendrier des autres.",
-      ]
-    },
-    {
-      icon: "🔗",
-      title: "L'Union et la Vulnérabilité",
-      content: [
-        "La Maison 8 pose toujours la même question fondamentale : est-ce que je laisse l'autre entrer vraiment ? Pour toi, avec une Lune en Scorpion, la fusion totale — émotionnelle, physique, psychique — est à la fois l'aspiration la plus profonde et la terreur la plus viscérale.",
-        "Tu as un besoin vital de connaissance totale de l'autre. Pas seulement la surface : les dessous, les zones d'ombre, les parties que l'autre cache. Et en retour, tu protèges jalousement ce que tu ressens à l'intérieur. Paradoxe scorpionne classique : tu veux tout savoir et donner tout, mais tu te dévoiles à compte-gouttes, progressivement, en testant la fiabilité de l'autre.",
-        "Le risque : la possessivité, la jalousie comme forme de contrôle, et le repli total quand tu te sens menacé. La clé : apprendre à distinguer la vulnérabilité choisie (qui donne de la puissance) de la vulnérabilité subie (qui génère de la peur).",
-      ]
-    },
-    {
-      icon: "⚡",
-      title: "Sexualité, Pouvoir et Argent Partagé",
-      content: [
-        "La sexualité dans la Maison 8 n'est pas un acte anodin. Pour toi, c'est un acte de révélation, de fusion des identités, qui n'a de sens que dans la profondeur. Le sexe sans connexion émotionnelle te laisse vide, voire perturbé. Tu cherches une forme de dissolution dans l'autre — et c'est précisément ce qui te terrifie aussi.",
-        "La Maison 8 gouverne également les ressources partagées — argent commun dans un couple, héritages, investissements à deux, dettes. Tu peux avoir un rapport complexe à la dépendance matérielle envers les autres : besoin de contrôle absolu sur ta propre sécurité financière, ou au contraire, capacité à construire quelque chose de solide avec quelqu'un en qui tu as totalement confiance.",
-        "Le pouvoir est un thème central. Tu le perçois instinctivement dans chaque relation : qui détient le pouvoir, comment il s'exerce, comment il circule. Tu peux être magnétiquement attirant pour les autres précisément parce que tu ne cherches pas le pouvoir superficiel.",
-      ]
-    },
-    {
-      icon: "🌑",
-      title: "Le Mystère, l'Ésotérisme et la Mort",
-      content: [
-        "Tu as une attirance naturelle pour ce qui se passe « de l'autre côté » du voile du réel. Non par morbidité, mais parce que tu cherches la vérité là où elle se cache vraiment : en psychologie des profondeurs, en symbolisme, dans la mort comme concept philosophique, dans les dimensions invisibles de l'existence.",
-        "Pluton en Sagittaire (ta génération) amplifie cette quête : vous êtes nés pour déstabiliser les grandes certitudes — religieuses, idéologiques, institutionnelles — et chercher un sens plus authentique au-delà des dogmes établis. Pour toi personnellement, cette quête est aussi intérieure : une archéologie de soi-même, un désir de comprendre tes propres abysses.",
-        "Tu pourrais être naturellement doué pour la psychologie, l'analyse des motivations cachées, l'investigation, la recherche — tout ce qui implique de creuser sous la surface pour trouver la vérité que les autres ne voient pas.",
-      ]
-    },
-    {
-      icon: "✦",
-      title: "Ce que la Maison 8 te dit en résumé",
-      content: [
-        "Ta vie sera marquée par de grandes transformations — des « morts » et des « renaissances » qui t'amèneront à une version de toi-même de plus en plus distillée, authentique, et profondément puissante. Ce n'est pas un chemin facile. Mais c'est le tien.",
-        "Avec un Soleil en Lion qui veut briller au grand jour, une Lune en Scorpion qui habite les profondeurs, et un Ascendant Verseau qui regarde tout cela avec un certain détachement — tu es structurellement fait pour naviguer entre la lumière et l'ombre, entre l'exposition et le secret, entre la puissance affichée et la vulnérabilité cachée.",
-        "La clé de ta Maison 8 : apprendre à lâcher sans te perdre, à t'unir sans te fondre, et à traverser l'obscurité en sachant que chaque descente est le début d'une montée.",
-      ]
-    },
-  ];
+  const ui = UI[lang];
+  const pn = PLANET_NAMES_I18N[lang];
+  const sn = SIGN_NAMES[lang];
+  const sections = HOUSE8_I18N[lang];
 
   return (
     <div style={{ maxWidth: "620px", margin: "0 auto", fontFamily: "Georgia, serif" }}>
       <div style={{ borderLeft: "2px solid #D4AF37", paddingLeft: "16px", marginBottom: "28px" }}>
-        <h2 style={{ fontSize: "11px", letterSpacing: "4px", color: "#8a7040", fontWeight: "normal", margin: "0 0 6px 0" }}>INTERPRÉTATION APPROFONDIE</h2>
-        <h1 style={{ fontSize: "20px", color: "#D4AF37", margin: 0, letterSpacing: "1px" }}>Maison VIII — L'Abîme & la Renaissance</h1>
-        <p style={{ margin: "8px 0 0 0", color: "#7a6a40", fontSize: "11px", letterSpacing: "1px" }}>Scorpion · Pluton · Eau Fixe</p>
+        <h2 style={{ fontSize: "11px", letterSpacing: "4px", color: "#8a7040", fontWeight: "normal", margin: "0 0 6px 0" }}>{ui.house8Header.sub}</h2>
+        <h1 style={{ fontSize: "20px", color: "#D4AF37", margin: 0, letterSpacing: "1px" }}>{ui.house8Header.title}</h1>
+        <p style={{ margin: "8px 0 0 0", color: "#7a6a40", fontSize: "11px", letterSpacing: "1px" }}>{ui.house8Header.subtitle}</p>
       </div>
 
       {h8.length > 0 && (
         <div style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.2)", padding: "12px 16px", marginBottom: "24px" }}>
-          <span style={{ fontSize: "10px", letterSpacing: "2px", color: "#8a7040" }}>PLANÈTES EN MAISON 8 · </span>
+          <span style={{ fontSize: "10px", letterSpacing: "2px", color: "#8a7040" }}>{ui.planetBanner} · </span>
           {h8.map((p, i) => (
             <span key={p.planet.key} style={{ color: p.planet.color }}>
-              {p.planet.sym} {p.planet.name} en {p.sign.name}{i < h8.length - 1 ? " · " : ""}
+              {p.planet.sym} {pn[p.planet.key]} {ui.inSign} {sn[p.sign.idx]}{i < h8.length - 1 ? " · " : ""}
             </span>
           ))}
         </div>
@@ -477,122 +423,13 @@ function House8({ positions }: { positions: FullPos[] }) {
   );
 }
 
-// ═══════════════════════════════════════════════
-// ALL 12 HOUSES
-// ═══════════════════════════════════════════════
-const HOUSE_DATA = [
-  {
-    num: 1, name: "Identité & Apparence", ruler: "⛢ Uranus",
-    icon: "◉",
-    paras: [
-      "Ta Maison 1 en Verseau donne à ton apparence quelque chose d'indéfinissable — un mélange de détachement et d'originalité qui désoriente les gens au premier abord. Tu ne rentres pas dans les cases. Les gens ne savent pas trop quoi faire de toi, et c'est exactement là où tu te sens à l'aise.",
-      "Configuration exceptionnelle : Uranus, le maître de ton Ascendant, est lui aussi en Verseau et très proche de ton Ascendant. Une conjonction Uranus-ASC indique une vie hors des rails normaux — une identité qui évolue par ruptures brusques, qui refuse la fossilisation, et qui bouscule involontairement les systèmes autour d'elle.",
-      "Ce que tu montres en premier aux autres — ce masque social Verseau — est rationnel, légèrement détaché, parfois froid. Mais c'est un masque sur une intensité (Lune Scorpion) et un besoin de reconnaissance (Soleil Lion) que tu révèles seulement à ceux qui méritent de te voir vraiment.",
-    ]
-  },
-  {
-    num: 2, name: "Argent & Valeurs Profondes", ruler: "♆ Neptune",
-    icon: "◈",
-    paras: [
-      "La Maison 2 en Poissons donne un rapport à l'argent et aux possessions profondément non-matérialiste. Ce n'est pas que l'argent ne compte pas — c'est que ta valeur profonde ne se mesure pas en termes financiers. Tu sais instinctivement que ce qui compte vraiment dans une vie ne se compte pas.",
-      "Neptune comme maître de cette maison renforce cette dimension : les frontières entre « à moi » et « à nous » peuvent être floues, et tu peux traverser des phases où l'argent arrive ou disparaît de façon mystérieuse, presque indépendamment de ta volonté. La rigueur financière est quelque chose que tu dois construire activement.",
-      "Tes vraies valeurs sont intangibles : la liberté, la profondeur des connexions, l'authenticité, la quête de sens. Ce pour quoi tu te battrais vraiment n'a pas de prix sur le marché.",
-    ]
-  },
-  {
-    num: 3, name: "Communication & Pensée", ruler: "♂ Mars",
-    icon: "◇",
-    paras: [
-      "La Maison 3 en Bélier colore ta façon de penser et de communiquer d'une franchise directe, parfois tranchante. Ton esprit va droit au but, impatient avec les détours et les sous-entendus. Quand tu penses quelque chose, tu le dis — et tu attends la même franchise en retour.",
-      "Mars comme maître donne un esprit combatif au sens stimulant : tu aimes débattre, challenger les idées, pousser les concepts jusqu'à leurs limites. Ce n'est pas de l'agressivité — c'est une façon de tester la solidité des choses et des gens. Un argument qui ne résiste pas à ton questionnement ne mérite pas d'être défendu.",
-      "Dans l'enfance, tu as probablement appris très tôt à défendre ta propre vision des choses — face à des frères et sœurs, des camarades, ou simplement face à un environnement qui ne pensait pas comme toi. Cette indépendance de pensée est une force centrale de ton identité.",
-    ]
-  },
-  {
-    num: 4, name: "Foyer, Racines & Famille", ruler: "♀ Vénus",
-    icon: "◎",
-    paras: [
-      "La Maison 4 en Taureau parle d'un besoin profond de stabilité dans le domaine des racines. Tu as besoin d'un espace physique qui soit vraiment à toi — beau, confortable, sécurisé. L'endroit où tu vis a une importance émotionnelle réelle, pas anecdotique. Un environnement chaotique te vide.",
-      "Saturne est en Taureau dans cette maison — enfance structurée par une figure d'autorité sérieuse (souvent le père), des attentes élevées, et un rapport à la sécurité construit dans une certaine rigueur. Jupiter est en Gémeaux dans cette maison aussi, ce qui ajoute une dimension curieuse et philosophique aux origines : le foyer comme lieu d'apprentissage et d'échanges.",
-      "La tension productive de ton thème : l'Ascendant Verseau cherche la liberté et le changement, mais ta Maison 4 Taureau a besoin de racines profondes et de permanence. Tu es quelqu'un qui a besoin d'un ancrage solide pour pouvoir s'envoler — pas malgré lui, mais grâce à lui.",
-    ]
-  },
-  {
-    num: 5, name: "Créativité, Amour & Plaisir", ruler: "☿ Mercure",
-    icon: "✦",
-    paras: [
-      "La Maison 5 en Gémeaux colore ta créativité et ta façon d'aimer d'une légèreté intellectuelle qui contraste avec l'intensité profonde du reste de ton thème. Dans le jeu, dans la création, dans les débuts amoureux — tu sais être léger, curieux, drôle. C'est une soupape vitale.",
-      "En amour, tu es attiré par les esprits vifs, les conversations qui n'en finissent pas, les gens avec qui tu ne t'ennuies jamais. L'ennui est ta terreur romantique principale. Un partenaire brillant et stimulant intellectuellement est non-négociable — mais attention : c'est en Maison 7 (Lion) que se joue vraiment la profondeur de tes partenariats.",
-      "Ta créativité est polymorphe et intellectuelle. Tu peux t'intéresser à mille choses simultanément — le risque Gémeaux étant la dispersion. Cette Maison 5 est sans planète résidente : un espace d'élan créatif pur, léger et disponible, que tu actives par choix plutôt que par pression planétaire.",
-    ]
-  },
-  {
-    num: 6, name: "Travail, Santé & Quotidien", ruler: "☽ Lune",
-    icon: "⊕",
-    paras: [
-      "La Maison 6 en Cancer parle d'un rapport au travail quotidien profondément émotionnel. Tu as besoin de te sentir en confiance dans ton environnement professionnel — un cadre humain, chaleureux, où les relations comptent vraiment. Un contexte froid, compétitif ou sans âme te vide rapidement.",
-      "La santé en Cancer révèle une connexion forte entre ton état émotionnel et ton corps. Les périodes de stress se manifestent souvent physiquement — fatigue subite, troubles digestifs, résistance immunitaire qui baisse. Prendre soin de ton corps passe inévitablement par prendre soin de ce que tu ressens.",
-      "Mars et Mercure sont tous deux en Lion dans cette maison — une énergie de travail intense, théâtrale, qui veut être vue et reconnue. Tu travailles par vagues d'engagement total. Mars en Lion impose son rythme par passion ; Mercure en Lion pense vite et communique avec éclat dans l'action. Ensemble, ils donnent un style professionnel direct et brillant : tu fais les choses avec panache, et tu attends, même inconsciemment, que la qualité de ce que tu produis soit remarquée.",
-    ]
-  },
-  {
-    num: 7, name: "Partenariats & Relations Clés", ruler: "☉ Soleil",
-    icon: "⊗",
-    paras: [
-      "La Maison 7 en Lion est l'une des positions les plus remarquables de ton thème : ton Soleil natal est très probablement dans cette maison. Cela signifie que tes partenariats — amoureux surtout, mais aussi professionnels — sont une zone clé de ton expression vitale. L'autre devient un miroir de ta propre identité.",
-      "Tu es attiré par des partenaires qui ont de la présence, du charisme, une vraie lumière intérieure. Quelqu'un de terne ne te stimule pas. Mais le revers de cette configuration : tu peux chercher dans l'autre une validation que tu n'arrives pas à te donner à toi-même, ou entrer en compétition avec un partenaire fort au lieu de construire avec lui.",
-      "Vénus en Vierge dans cette maison indique un partenaire avec qui tu cherches quelque chose de bien fait, d'attentionné, de précis dans son engagement. L'amour n'est pas seulement une émotion ici — c'est une pratique, un soin quotidien, une attention aux détails qui dit mieux que les grands gestes. Avec le Soleil en Lion en Maison 7 aussi, tes grandes rencontres ont un effet structurant sur qui tu deviens. Elles ne sont pas des accessoires de ta vie — elles en sont des révélateurs.",
-    ]
-  },
-  {
-    num: 8, name: "Transformation & Abîme", ruler: "☿ Mercure",
-    icon: "⬛",
-    paras: [
-      "La Maison 8 en Vierge apporte une dimension analytique à tes transformations profondes. Mercure comme maître indique que tu traverses tes morts symboliques avec une part de toi qui observe, décortique, cherche à comprendre. Tu ne te contentes pas de traverser — tu analyses ce qui se passe en toi.",
-      "C'est la maison la plus développée de ce document. Elle gouverne ta relation à la perte, à la fusion, à la sexualité comme acte sacré, aux héritages, au mystère. Avec la Lune en Scorpion en résonance directe, c'est la zone la plus chargée énergétiquement de tout ton thème.",
-      "Ta vie sera marquée par des renaissances profondes — des avant/après clairement délimités. Ce qui sort de chaque traversée est une version plus distillée, plus authentique, plus puissante de toi-même.",
-    ]
-  },
-  {
-    num: 9, name: "Philosophie, Voyage & Sens", ruler: "♀ Vénus",
-    icon: "◐",
-    paras: [
-      "La Maison 9 en Balance parle d'une quête de sens centrée sur l'équilibre, la justice, et la beauté comme principe. Ta philosophie de vie cherche à réconcilier les contraires plutôt qu'à les trancher. Tu peux voir plusieurs côtés d'une même question avec une aisance qui parfois t'empêche de te positionner clairement.",
-      "Ta Lune est peut-être dans cette zone — ce qui ferait du voyage, de la philosophie et de l'élargissement du regard une dimension viscéralement émotionnelle de ta vie. Tu te sens plus toi-même quand tu es en mouvement, quand tu découvres, quand ton horizon s'élargit. L'immobilité intellectuelle est une forme d'étouffement.",
-      "Le risque Balance en Maison 9 : rester éternellement dans l'entre-deux des croyances, voir tous les points de vue au point de ne plus savoir où tu en es toi-même. Ta quête de sens est sincère — mais elle demande à un moment de choisir, pas seulement de peser.",
-    ]
-  },
-  {
-    num: 10, name: "Vocation & Image Publique", ruler: "♇ Pluton",
-    icon: "△",
-    paras: [
-      "La Maison 10 en Scorpion donne une image publique intense, magnétique, et potentiellement polarisante. Les gens qui te croisent dans un contexte professionnel ne restent pas indifférents — tu crées une impression forte, difficile à ignorer, parfois difficile à cerner. On te perçoit comme quelqu'un qui sait des choses que les autres ne savent pas.",
-      "Ta vocation est liée à la transformation — des idées, des situations, des personnes. Tu fais bien les choses qui demandent d'aller là où les autres n'osent pas : la psychologie des profondeurs, l'investigation, la recherche, les domaines qui impliquent de soulever des couvercles. La Lune ici (si elle s'y trouve) ajoute une dimension émotionnelle intense à ton image publique.",
-      "Pluton comme maître indique que ta carrière connaîtra probablement plusieurs morts et renaissances professionnelles — des ruptures radicales qui redéfinissent complètement ta trajectoire. Ce n'est pas un chemin linéaire. C'est une ascension par cycles de destruction et de reconstruction.",
-    ]
-  },
-  {
-    num: 11, name: "Amitiés, Groupes & Projets", ruler: "♃ Jupiter",
-    icon: "⊙",
-    paras: [
-      "La Maison 11 en Sagittaire parle d'amitiés diverses, élargies, souvent internationales ou philosophiques — des gens qui viennent d'horizons très différents du tien et qui t'élargissent. Tu n'accumules pas les relations sociales : tu as peu d'amis proches, mais ils sont choisis avec une exigence réelle.",
-      "Pluton dans cette maison (probable) est une configuration intense : tes amitiés ne sont pas anodines. Elles traversent des crises, des trahisons, des loyautés absolues. Une amitié profonde avec toi c'est pour la vie — jusqu'à ce que la confiance soit brisée, auquel cas le rideau tombe définitivement.",
-      "Tes projets collectifs ont naturellement une dimension transformatrice. Tu n'es pas fait pour les groupes qui maintiennent le statu quo — tu gravites vers ceux qui cherchent à changer quelque chose en profondeur, à challenger les systèmes établis, à construire quelque chose de radicalement différent.",
-    ]
-  },
-  {
-    num: 12, name: "L'Invisible & la Vie Intérieure", ruler: "♄ Saturne",
-    icon: "◑",
-    paras: [
-      "La Maison 12 en Capricorne parle d'une dimension intérieure sérieuse, structurée, presque austère. Ce que tu construis dans la solitude et le silence est quelque chose de très solide — pas de la rêverie, mais une architecture intérieure réelle. Saturne comme maître indique que tes plus grandes ressources cachées viennent de ta capacité à tenir face aux contraintes.",
-      "Neptune dans cette maison (probable) dissout légèrement cette rigueur capricornienne : une part de toi est aussi très poreuse à l'invisible, aux intuitions, aux rêves. Tu peux avoir une vie spirituelle ou créative très riche que tu n'exposes pratiquement pas — quelque chose qui appartient uniquement à toi.",
-      "La Maison 12 est aussi le lieu de ce que tu n'as pas encore conscientisé. Avec Capricorne ici, tes zones d'ombre sont liées à la rigidité, au contrôle, à la difficulté de lâcher des structures qui ne te servent plus. L'intégration de cette maison passe par accepter que la dissolution de certaines constructions intérieures n'est pas un échec — c'est une libération.",
-    ]
-  },
-];
 
-function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
+function HousesAll({ positions, asc, lang }: { positions: FullPos[]; asc: number; lang: Lang }) {
   const [activeHouse, setActiveHouse] = useState<number | null>(null);
+  const ui = UI[lang];
+  const pn = PLANET_NAMES_I18N[lang];
+  const sn = SIGN_NAMES[lang];
+  const houseData = HOUSE_DATA_I18N[lang];
 
   const houseOccupants: Record<number, FullPos[]> = {};
   for (let i = 1; i <= 12; i++) houseOccupants[i] = [];
@@ -605,12 +442,12 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
   return (
     <div style={{ maxWidth: "660px", margin: "0 auto", fontFamily: "Georgia, serif" }}>
       <div style={{ borderLeft: "2px solid #D4AF37", paddingLeft: "16px", marginBottom: "28px" }}>
-        <h2 style={{ fontSize: "11px", letterSpacing: "4px", color: "#8a7040", fontWeight: "normal", margin: "0 0 6px 0" }}>SYSTÈME DE MAISONS ÉGALES</h2>
-        <h1 style={{ fontSize: "20px", color: "#D4AF37", margin: 0, letterSpacing: "1px" }}>Les Douze Maisons</h1>
-        <p style={{ margin: "8px 0 0 0", color: "#7a6a40", fontSize: "11px" }}>Cliquer sur une maison pour lire son interprétation</p>
+        <h2 style={{ fontSize: "11px", letterSpacing: "4px", color: "#8a7040", fontWeight: "normal", margin: "0 0 6px 0" }}>{ui.housesHeader.sub}</h2>
+        <h1 style={{ fontSize: "20px", color: "#D4AF37", margin: 0, letterSpacing: "1px" }}>{ui.housesHeader.title}</h1>
+        <p style={{ margin: "8px 0 0 0", color: "#7a6a40", fontSize: "11px" }}>{ui.housesHeader.click}</p>
       </div>
 
-      {HOUSE_DATA.map(h => {
+      {houseData.map(h => {
         const sign = houseSign(h.num);
         const occupants = houseOccupants[h.num] || [];
         const isOpen = activeHouse === h.num;
@@ -627,12 +464,12 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: "12px", color: isOpen ? "#D4AF37" : "#c0a060", letterSpacing: "0.5px" }}>{h.name}</div>
                 <div style={{ fontSize: "10px", color: "#5a4a20", marginTop: "2px" }}>
-                  {sign.sym} {sign.name} · Maître : {h.ruler}
+                  {sign.sym} {sn[sign.idx]} · {ui.ruler} : {h.ruler}
                 </div>
                 <div style={{ fontSize: "10px", color: "#4a3a18", marginTop: "2px" }}>
-                  Planètes présentes : {occupants.length > 0
-                    ? occupants.map(p => `${p.planet.sym} ${p.planet.name}`).join(" · ")
-                    : "aucune"}
+                  {ui.planetsPresent} : {occupants.length > 0
+                    ? occupants.map(p => `${p.planet.sym} ${pn[p.planet.key]}`).join(" · ")
+                    : ui.none}
                 </div>
               </div>
               <span style={{ color: "#5a4a20", fontSize: "10px", flexShrink: 0, transition: "transform 0.2s", display: "inline-block", transform: isOpen ? "rotate(180deg)" : "none" }}>▼</span>
@@ -644,8 +481,8 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "14px 0 16px 0" }}>
                     {occupants.map(p => (
                       <span key={p.planet.key} style={{ background: "rgba(212,175,55,0.05)", border: "1px solid rgba(212,175,55,0.15)", padding: "3px 10px", fontSize: "11px" }}>
-                        <span style={{ color: p.planet.color }}>{p.planet.sym} {p.planet.name}</span>
-                        <span style={{ color: "#5a4a20" }}> · {p.sign.name} {degStr(p.sign.deg)}</span>
+                        <span style={{ color: p.planet.color }}>{p.planet.sym} {pn[p.planet.key]}</span>
+                        <span style={{ color: "#5a4a20" }}> · {sn[p.sign.idx]} {degStr(p.sign.deg)}</span>
                       </span>
                     ))}
                   </div>
@@ -657,7 +494,7 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
                 ))}
                 {isH8 && (
                   <p style={{ fontSize: "11px", color: "#8a7040", fontStyle: "italic", marginTop: "4px" }}>
-                    → Voir l&#39;onglet &quot;MAISON VIII&quot; pour l&#39;interprétation complète en 7 sections.
+                    {ui.h8SeeTab}
                   </p>
                 )}
               </div>
@@ -672,8 +509,16 @@ function HousesAll({ positions, asc }: { positions: FullPos[]; asc: number }) {
 // ═══════════════════════════════════════════════
 // MAIN PAGE
 // ═══════════════════════════════════════════════
+const LANG_OPTIONS: { code: Lang; flag: string; label: string }[] = [
+  { code: "fr", flag: "🇫🇷", label: "Français" },
+  { code: "en", flag: "🇬🇧", label: "English" },
+  { code: "ru", flag: "🇷🇺", label: "Русский" },
+];
+
 export default function ThomasPage() {
-  const [tab, setTab] = useState("wheel");
+  const [tab, setTab]           = useState("wheel");
+  const [lang, setLang]         = useState<Lang>("fr");
+  const [langOpen, setLangOpen] = useState(false);
 
   // 7 août 2000 · 20h42 CEST = 18h42 UT · Avignon 43°56'N 4°48'E
   const JD = julianDay(2000, 8, 7, 18.7);
@@ -709,12 +554,17 @@ export default function ThomasPage() {
   const ascSign  = signOf(asc);
   const mcSign   = signOf(mc);
 
+  const ui = UI[lang];
+  const sn = SIGN_NAMES[lang];
+
   const TABS = [
-    { key: "wheel",   label: "THÈME NATAL" },
-    { key: "planets", label: "PLANÈTES" },
-    { key: "houses",  label: "12 MAISONS" },
-    { key: "house8",  label: "MAISON VIII" },
+    { key: "wheel",   label: ui.tabs.wheel },
+    { key: "planets", label: ui.tabs.planets },
+    { key: "houses",  label: ui.tabs.houses },
+    { key: "house8",  label: ui.tabs.house8 },
   ];
+
+  const curLang = LANG_OPTIONS.find(l => l.code === lang)!;
 
   return (
     <div style={{ position: "fixed", inset: 0, overflowY: "auto", background: "#06070f" }}>
@@ -723,22 +573,46 @@ export default function ThomasPage() {
           body { margin: 0; }
           .planet-row:hover { background: rgba(212,175,55,0.03); }
           .tab-btn:hover { background: rgba(212,175,55,0.06); }
+          .lang-opt:hover { background: rgba(212,175,55,0.08); }
         `}</style>
+
+        {/* Language picker */}
+        <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 100 }}>
+          <button
+            onClick={() => setLangOpen(o => !o)}
+            style={{ background: "rgba(6,7,15,0.95)", border: "1px solid rgba(212,175,55,0.3)", color: "#d4c090", fontFamily: "Georgia, serif", fontSize: "12px", padding: "5px 10px", cursor: "pointer", letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "5px" }}>
+            <span>{curLang.flag}</span>
+            <span>{curLang.label}</span>
+            <span style={{ fontSize: "8px", color: "#5a4a20", marginLeft: "2px" }}>▼</span>
+          </button>
+          {langOpen && (
+            <div style={{ position: "absolute", right: 0, top: "100%", marginTop: "2px", background: "rgba(6,7,15,0.97)", border: "1px solid rgba(212,175,55,0.25)", minWidth: "120px" }}>
+              {LANG_OPTIONS.map(opt => (
+                <button key={opt.code} className="lang-opt"
+                  onClick={() => { setLang(opt.code); setLangOpen(false); }}
+                  style={{ width: "100%", display: "flex", alignItems: "center", gap: "8px", background: lang === opt.code ? "rgba(212,175,55,0.06)" : "transparent", border: "none", color: lang === opt.code ? "#D4AF37" : "#c0a060", fontFamily: "Georgia, serif", fontSize: "12px", padding: "8px 12px", cursor: "pointer", textAlign: "left" }}>
+                  <span>{opt.flag}</span>
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div style={{ textAlign: "center", padding: "28px 20px 20px", borderBottom: "1px solid rgba(212,175,55,0.12)" }}>
           <div style={{ fontSize: "9px", letterSpacing: "5px", color: "#5a4a20", marginBottom: "8px" }}>CARTA NATALIS</div>
-          <h1 style={{ margin: 0, fontSize: "22px", letterSpacing: "3px", fontWeight: "normal" }}>✦ CARTE NATALE ✦</h1>
+          <h1 style={{ margin: 0, fontSize: "22px", letterSpacing: "3px", fontWeight: "normal" }}>✦ {ui.chartTitle} ✦</h1>
           <p style={{ margin: "8px 0 0 0", color: "#7a6a40", fontSize: "11px", letterSpacing: "2px" }}>
-            7 AOÛT 2000 · 20h42 CEST · AVIGNON · JD {JD.toFixed(2)}
+            {ui.dateInfo} · JD {JD.toFixed(2)}
           </p>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", borderBottom: "1px solid rgba(212,175,55,0.12)" }}>
           {[
-            { label: "SOLEIL",    icon: "☉", value: sunSign.name,  deg: degStr(sunSign.deg),  color: "#FFD700" },
-            { label: "LUNE",      icon: "☽", value: moonSign.name, deg: degStr(moonSign.deg), color: "#E0E0E0" },
-            { label: "ASCENDANT", icon: "↑", value: ascSign.name,  deg: degStr(ascSign.deg),  color: "#D4AF37" },
-            { label: "M.DU CIEL", icon: "△", value: mcSign.name,   deg: degStr(mcSign.deg),   color: "#D4AF37" },
+            { label: ui.labels.sun,  icon: "☉", value: sn[sunSign.idx],  deg: degStr(sunSign.deg),  color: "#FFD700" },
+            { label: ui.labels.moon, icon: "☽", value: sn[moonSign.idx], deg: degStr(moonSign.deg), color: "#E0E0E0" },
+            { label: ui.labels.asc,  icon: "↑", value: sn[ascSign.idx],  deg: degStr(ascSign.deg),  color: "#D4AF37" },
+            { label: ui.labels.mc,   icon: "△", value: sn[mcSign.idx],   deg: degStr(mcSign.deg),   color: "#D4AF37" },
           ].map(({ label, icon, value, deg, color }) => (
             <div key={label} style={{ padding: "14px 8px", textAlign: "center", borderRight: "1px solid rgba(212,175,55,0.08)" }}>
               <div style={{ fontSize: "9px", letterSpacing: "1.5px", color: "#5a4a20", marginBottom: "4px" }}>{label}</div>
@@ -764,16 +638,16 @@ export default function ThomasPage() {
             <div>
               <ChartWheel planets={positions.map(p => ({ planet: p.planet, lon: p.lon }))} asc={asc} mc={mc} />
               <div style={{ marginTop: "20px", background: "rgba(212,175,55,0.03)", border: "1px solid rgba(212,175,55,0.1)", padding: "14px", fontSize: "11px", color: "#7a6a40", lineHeight: "1.7" }}>
-                <strong style={{ color: "#8a7040" }}>Système de maisons :</strong> Maisons égales (30° par maison depuis l&#39;Ascendant) ·
-                <strong style={{ color: "#8a7040" }}> Lieu :</strong> Avignon 43°56&#39;N 4°48&#39;E ·
-                <strong style={{ color: "#8a7040" }}> Heure UT :</strong> 18h42 (CEST −2h) ·
-                <strong style={{ color: "#8a7040" }}> Algorithmes :</strong> Jean Meeus (Soleil, Lune, ASC/MC) · astronomy-engine (planètes géocentriques)
+                <strong style={{ color: "#8a7040" }}>{ui.wheelFooter.houses}</strong> {ui.wheelFooter.housesVal} ·
+                <strong style={{ color: "#8a7040" }}> {ui.wheelFooter.location}</strong> {ui.wheelFooter.locationVal} ·
+                <strong style={{ color: "#8a7040" }}> {ui.wheelFooter.utTime}</strong> {ui.wheelFooter.utTimeVal} ·
+                <strong style={{ color: "#8a7040" }}> {ui.wheelFooter.algo}</strong> {ui.wheelFooter.algoVal}
               </div>
             </div>
           )}
-          {tab === "planets" && <PlanetTable positions={positions} asc={asc} mc={mc} />}
-          {tab === "houses"  && <HousesAll positions={positions} asc={asc} />}
-          {tab === "house8"  && <House8 positions={positions} />}
+          {tab === "planets" && <PlanetTable positions={positions} asc={asc} mc={mc} lang={lang} />}
+          {tab === "houses"  && <HousesAll positions={positions} asc={asc} lang={lang} />}
+          {tab === "house8"  && <House8 positions={positions} lang={lang} />}
         </div>
       </div>
     </div>
